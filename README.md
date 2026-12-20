@@ -1,4 +1,4 @@
-# Fusion Prime Core
+# Fusion Prime Core (archived first design)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml/badge.svg)](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml)
@@ -8,15 +8,20 @@
 [![Foundry](https://img.shields.io/badge/Built%20with-Foundry-FFDB1C.svg)](https://getfoundry.sh)
 [![Status](https://img.shields.io/badge/Status-Archived%20design-lightgrey.svg)]()
 
+> [!NOTE]
+> **This is not the current Fusion Prime.** This repository is the project's **first design,
+> archived** in December 2026 and no longer developed. Current development is the
+> **Fusion Prime risk desk**, a read-only tool that checks onchain lending markets. Its code
+> is private until an open-source release planned for April 2027.
+> See [What changed, and why](#what-changed-and-why) and
+> [Where the project is now](#where-the-project-is-now).
+
 A broad Solidity reference implementation of a **cross-chain DeFi lending protocol**, built
 with Foundry: collateralized lending with oracle pricing and liquidations, bridge-agnostic
 messaging over Chainlink CCIP and Axelar, integrations with Aave, Compound and Morpho, and
 escrow, onchain identity and governance modules around it.
 
 ![Platform overview: vaults on Ethereum and Base linked through a bridge-agnostic BridgeManager](./assets/fusion_prime_platform_overview.png)
-
-It is the first design of Fusion Prime, kept public as a record of that work and of what a
-later self-review found in it. Development has moved to a narrower project, described below.
 
 > [!IMPORTANT]
 > The contracts have known critical flaws, listed under [Self-review findings](#self-review-findings).
