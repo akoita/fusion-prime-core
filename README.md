@@ -28,7 +28,7 @@ later self-review found in it. Development has moved to a narrower project, desc
 | Escrow | Multi-party conditional escrow, an identity-gated variant, a factory |
 | Identity | ERC-734/735 keys and claims, a trusted claim-issuer registry, a verifier library |
 | Governance | ERC-20 token, governor, vesting, fee distributor |
-| Testing and analysis | Foundry unit, fuzz and invariant suites; Halmos symbolic tests; a Certora specification; Slither and Aderyn; a mutation-testing script; a three-chain Anvil deployment |
+| Testing and analysis | Foundry unit, fuzz and invariant suites; Halmos symbolic tests; a Certora specification; Slither; a mutation-testing script; a three-chain Anvil deployment |
 
 ## What changed, and why
 
@@ -84,7 +84,8 @@ forge test
 |---|---|---|
 | Unit, fuzz and invariant tests (Foundry) | Yes, blocking | They pass. They did **not** catch the flaws below: the invariants hold on broken accounting |
 | Multi-chain test | Yes, blocking | The same tests run on three separate local Anvil chains; no message crosses between them |
-| Slither, Aderyn | Yes, **advisory** | Findings never fail the build (`continue-on-error`), so a green "Security" run proves nothing |
+| Slither | Yes, **advisory** | Findings never fail the build (`continue-on-error`), so a green "Security" run proves nothing |
+| Aderyn | No longer | The CI job was removed in December 2026, when the `aderyn` crate it installed was yanked from crates.io; it had been advisory too |
 | Halmos symbolic tests | Yes, **advisory** | Output is logged; a failure does not fail the build |
 | Certora specification | No | The spec in `contracts/certora/` is not run anywhere |
 | Mutation testing | No | The CI job only prints how to run the script locally |

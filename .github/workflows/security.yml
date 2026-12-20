@@ -33,30 +33,6 @@ jobs:
           fail-on: high
         continue-on-error: true
 
-  aderyn:
-    name: Aderyn Analysis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Install Aderyn
-        run: cargo install aderyn
-
-      - name: Run Aderyn
-        working-directory: contracts
-        run: |
-          aderyn . --output aderyn-report.md || true
-          if [ -f aderyn-report.md ]; then
-            echo "## Aderyn Analysis Report" >> $GITHUB_STEP_SUMMARY
-            cat aderyn-report.md >> $GITHUB_STEP_SUMMARY
-          fi
-        continue-on-error: true
-
   symbolic:
     name: Symbolic Execution (Halmos)
     runs-on: ubuntu-latest
