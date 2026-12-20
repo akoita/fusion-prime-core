@@ -1,122 +1,114 @@
 # Fusion Prime Core
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml/badge.svg)](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml)
-[![Security](https://github.com/akoita/fusion-prime-core/actions/workflows/security.yml/badge.svg)](https://github.com/akoita/fusion-prime-core/actions/workflows/security.yml)
-[![Stage](https://img.shields.io/badge/Stage-Active--Development-blue.svg)]()
+[![Status](https://img.shields.io/badge/Status-Archived%20design-lightgrey.svg)]()
 
-**Fusion Prime** is an omnichain collateral and settlement protocol for digital-asset
-treasuries. It unifies cross-chain collateral, oracle-priced risk, and programmable
-settlement into one layer — so an institution can **deposit collateral on one chain and
-borrow against it on another**, with settlement and compliance handled end to end.
+A broad Solidity reference implementation of a **cross-chain DeFi lending protocol**, built
+with Foundry: collateralized lending with oracle pricing and liquidations, bridge-agnostic
+messaging over Chainlink CCIP and Axelar, integrations with Aave, Compound and Morpho, and
+escrow, onchain identity and governance modules around it.
 
-![Platform Overview](./assets/fusion_prime_platform_overview.png)
+It is the first design of Fusion Prime, kept public as a record of that work and of what a
+later self-review found in it. Development has moved to a narrower project, described below.
 
-> [!NOTE]
-> **Project status.** Active development. The cross-chain vault, bridge-adapter layer, and
-> the event-driven backend services are implemented and tested locally and on testnets.
-> There is no production deployment, and no external security audit has been performed —
-> this is engineering-in-progress, not a live venue. See
-> [Architecture](docs/ARCHITECTURE.md) and [Testing](docs/TESTING.md) for technical detail.
+> [!IMPORTANT]
+> The contracts have known critical flaws, listed under [Self-review findings](#self-review-findings).
+> They are not fixed here. Do not deploy them or use them with real funds. No external audit
+> has been performed.
 
----
+## What it covers
 
-## Why now — collateral mobility is the institutional thread
+| Area | What is implemented |
+|---|---|
+| Lending | Collateral vault with health-factor borrowing and liquidation, utilization-based interest rate model, flash loans |
+| Oracles | Chainlink price feeds with staleness and round checks, multi-token pricing |
+| Cross-chain | `BridgeManager` routing across pluggable adapters: Chainlink CCIP first, Axelar as alternate; a liquidity router across chains |
+| DeFi integrations | Liquidity-source adapters for Aave V3, Compound V3 and Morpho |
+| Escrow | Multi-party conditional escrow, an identity-gated variant, a factory |
+| Identity | ERC-734/735 keys and claims, a trusted claim-issuer registry, a verifier library |
+| Governance | ERC-20 token, governor, vesting, fee distributor |
+| Testing and analysis | Foundry unit, fuzz and invariant suites; Halmos symbolic tests; a Certora specification; Slither and Aderyn; a mutation-testing script; a three-chain Anvil deployment |
 
-The 2025–2026 institutional on-chain wave has a common shape: **moving collateral and
-settlement on-chain**. Stablecoin settlement volume overtook ACH; tokenized treasuries
-crossed tens of billions; and cross-chain messaging became bank infrastructure —
-Chainlink **CCIP** now underpins interbank tokenized-settlement pilots. Fusion Prime is
-built around exactly that thread: a vault whose collateral and risk move across chains
-through a **bridge-agnostic** adapter layer.
+## What changed, and why
 
----
+In late 2026 the project was narrowed. The reasons are engineering lessons, and they shaped
+what came next:
 
-## 🏗️ Technical Implementation
+- **Breadth hid the flaws.** A self-review of the vault found accounting and liquidation
+  bugs that lose or lock funds under ordinary price moves. The tests did not catch them,
+  because the invariants could not fail and the analyzers never blocked CI.
+- **Depth shows more than surface area.** One lending market with sound share accounting,
+  oracle checks and proofs demonstrates more than six modules that are each half-finished.
+- **Checking real markets beats building another one.** The useful question for onchain
+  credit is "is this market safe, and can I verify the answer myself", not "can we write
+  another lending protocol".
 
-A modular architecture designed for reliability and independent scaling.
+Earlier versions of this page also described off-chain services, SDKs, a frontend and a
+cloud setup. Those lived in a separate private repository and are not part of this code.
 
-### ⛓️ Cross-Chain Vault (Solidity / Foundry)
-The core is a `CrossChainVault`: collateralized positions, an interest-rate model,
-oracle-fed pricing with staleness handling, and health-factor liquidations. Cross-chain
-messaging runs through a **`BridgeManager` + pluggable adapters** design — **Chainlink
-CCIP first** (the institutional interoperability lane), with Axelar as an alternate
-adapter. The abstraction is the point: the protocol is not wed to any single bridge
-vendor. *On the hardening roadmap:* per-source trusted-remote allowlists and replay
-protection on the inbound message path.
+## Where the project is now
 
-### 🐍 Microservices Architecture (Python / FastAPI)
-Independently scalable backend services around the vault:
-*   **Settlement Service** — orchestrates multi-party settlement flows.
-*   **Risk Engine** — collateralization and portfolio-health assessment.
-*   **Compliance Service** — identity verification and AML monitoring.
-*   **Event Indexer / Relayer** — sync between on-chain state and off-chain services.
+Fusion Prime is being rebuilt as an **open, evidence-first risk desk for onchain credit**.
+For a lending market it answers three questions, with facts a reader can re-execute:
 
-### 📦 Unified SDKs (TypeScript & Python)
-Type-safe SDKs for integration:
-*   **TypeScript / React SDK** — wagmi-powered hooks and React contexts for web apps.
-*   **Python SDK** — for treasury automation and settlement workflows.
+| Question | What the desk checks |
+|---|---|
+| **Price:** what is the price resting on? | Oracle source, fixed prices, bounds, heartbeat and liveness, the pool liquidity behind a price |
+| **Control:** who can change it? | Admin keys, timelocks, mint authority. For each privileged role: signer type and threshold |
+| **Exit:** can you get out? | Withdrawable liquidity, vault concentration, and whether liquidation still pays |
 
-### ⚛️ Frontend (React)
-A dashboard built with **React**, **TypeScript**, and **Tailwind CSS**, with
-**Recharts** for risk visualization.
+Every fact carries the chain, block, contract and call it came from. The desk is read-only,
+holds no keys and gives no letter grades. Scope is Morpho markets and vaults on Ethereum and
+Base. The lending contract survives only as a small, rebuilt **test range** with share
+accounting, oracle checks and explicit bad debt; the cross-chain vault was not carried over.
 
-### ☁️ Cloud-Native Architecture (GCP-targeted)
-The services are designed for a serverless cloud foundation — **Cloud Run** for
-orchestration, **Cloud SQL (PostgreSQL)** for transactional data, **Pub/Sub** for
-asynchronous messaging. Environments are provisioned ephemerally (apply → validate →
-destroy) rather than run continuously; there is no standing production deployment.
+The new code is not public yet. An open-source release is planned for **April 2027**, with
+published reports and a command that re-verifies every fact in them. This page will link to
+it when it exists. Until then, this repository is the only public code and stays as it was.
 
----
+## Run it
 
-## 🚀 Key Functional Modules
+Solidity 0.8.30 and Foundry. Sources are in `contracts/src/` by module (`lending/`,
+`adapters/`, `escrow/`, `identity/`, `governance/`, `oracles/`), tests in `contracts/test/`.
 
-### 1. Omnichain Collateral Protocol
-A collateral layer that aggregates assets across **Ethereum and its L2s (Base first)**
-and moves collateral state cross-chain, presenting a unified borrowing position.
+```bash
+git clone --recursive https://github.com/akoita/fusion-prime-core.git
+cd fusion-prime-core
+forge test
+```
 
-![Omnichain Architecture](./assets/omnichain_liquidity_architecture.png)
+## What the checks actually prove
 
-### 2. Programmable Escrow & Settlement
-Multi-party programmable escrow for OTC-style settlement. Funds release on verifiable
-on-chain triggers or identity-registry approvals.
+| Check | In CI | What it means |
+|---|---|---|
+| Unit, fuzz and invariant tests (Foundry) | Yes, blocking | They pass. They did **not** catch the flaws below: the invariants hold on broken accounting |
+| Multi-chain test | Yes, blocking | The same tests run on three separate local Anvil chains; no message crosses between them |
+| Slither, Aderyn | Yes, **advisory** | Findings never fail the build (`continue-on-error`), so a green "Security" run proves nothing |
+| Halmos symbolic tests | Yes, **advisory** | Output is logged; a failure does not fail the build |
+| Certora specification | No | The spec in `contracts/certora/` is not run anywhere |
+| Mutation testing | No | The CI job only prints how to run the script locally |
+| External audit | No | None has been performed |
 
-![Escrow Flow](./assets/secure_escrow_settlement.png)
+## Self-review findings
 
-### 3. Real-Time Risk & Health Engine
-Continuous tracking of collateralization ratios and margin requirements, driven by
-oracle prices with explicit staleness handling.
+Found by the author's own review in November 2026, before the rebuild. Each was reproduced
+by a Foundry scenario test that passes while the flaw is present. They are **not fixed
+here**; the rebuilt market fixes them.
 
----
+| Finding | Severity | Effect |
+|---|---|---|
+| Borrow limit equals the liquidation threshold | High | A position opened at the limit is liquidatable after a 0.1% price move |
+| Debt stored as a USD snapshot at borrow time | Critical | When the borrowed asset rises, real debt grows and recorded debt does not; bad positions cannot be liquidated |
+| Suppliers earn no interest; pool accounting can underflow | High | Lenders lose the yield they are owed and withdrawals can revert |
+| Native ETH collateral is lent out and cannot be liquidated | Critical | Collateral is not there when a liquidation needs it |
+| `VaultFactory` wires a vault to the wrong contracts | Medium | Vaults from the factory do not work as deployed |
+| `BridgeManager.sendMessage` is open to any caller, and the cross-chain path never connects end to end | Critical | Anyone can send messages as the protocol; the headline cross-chain borrow does not work |
 
-## 🛡️ Testing & Security
+The fixes in the rebuilt market: separate borrow and liquidation limits, debt held
+in borrow shares, interest-bearing supply shares, one ERC-20 collateral per market that is
+never lent, no factory, and no cross-chain path in the core.
 
-A security-first engineering culture:
-*   **Foundry suite** — unit, **fuzz**, and **invariant** testing for the contracts;
-    invariants protect vault accounting.
-*   **Symbolic execution** — Halmos proofs over critical contract invariants.
-*   **Multiple static analyzers** — Slither and Aderyn in CI on every contract change,
-    plus mutation testing to check the suite's own strength.
-*   **Python pytest** — unit and integration tests across the microservices.
-*   **End-to-end simulation** — cross-chain and settlement flows on local Anvil and
-    testnets.
+## License
 
-> No external audit has been performed. This code is not intended for use with real
-> funds in its current state.
-
----
-
-## 🌐 Web3 & The Future of Settlement
-
-*   **Cross-Chain Interoperability** — a bridge-agnostic adapter layer (CCIP-first,
-    Axelar-capable) that abstracts cross-chain messaging away from the application.
-*   **Real-World Asset collateral** — designed to extend to tokenized treasuries and
-    other RWA collateral, the fastest-growing institutional on-chain segment.
-*   **Self-Sovereign Identity** — ERC-734/735 so institutions manage their own KYC/AML
-    credentials without a centralized intermediary.
-*   **Programmable Finance** — settlement logic as verifiable code rather than
-    trust-based process.
-
-## 📄 License
-
-Released under the MIT License — see [LICENSE](LICENSE).
+Released under the MIT License. See [LICENSE](LICENSE).

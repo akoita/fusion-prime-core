@@ -1,5 +1,10 @@
 # Fusion Prime Core Architecture
 
+> [!WARNING]
+> **Historical design document.** It describes the first Fusion Prime design, which is no longer
+> developed and has known critical flaws. Claims below are as originally written and are not
+> maintained. Read the [README](../README.md) for what is true about this code and where the project went.
+
 ## Overview
 Fusion Prime is a multi-chain DeFi protocol that enables cross-chain liquidity provisioning, borrowing, and secure asset management. The system is designed with a domain-driven approach, separating lending, escrow, and identity management into distinct, interoperable modules.
 

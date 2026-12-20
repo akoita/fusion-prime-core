@@ -1,5 +1,10 @@
 # Fusion Prime Core Testing Guide
 
+> [!WARNING]
+> **Historical design document.** It describes the first Fusion Prime design, which is no longer
+> developed and has known critical flaws. Claims below are as originally written and are not
+> maintained. Read the [README](../README.md) for what is true about this code and where the project went.
+
 ## Overview
 Fusion Prime maintains a multi-layered testing strategy to ensure the security and reliability of the protocol across all supported chains.
 

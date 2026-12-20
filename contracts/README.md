@@ -1,5 +1,10 @@
 # Fusion Prime - DeFi Protocol Suite
 
+> [!WARNING]
+> **Historical design document.** It describes the first Fusion Prime design, which is no longer
+> developed and has known critical flaws. Claims below are as originally written and are not
+> maintained. Read the [README](../README.md) for what is true about this code and where the project went.
+
 ![Unit Tests](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml/badge.svg)
 ![Security](https://github.com/akoita/fusion-prime-core/actions/workflows/security.yml/badge.svg)
 

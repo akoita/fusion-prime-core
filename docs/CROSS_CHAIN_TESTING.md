@@ -1,5 +1,10 @@
 # Cross-Chain Integration Testing
 
+> [!WARNING]
+> **Historical design document.** It describes the first Fusion Prime design, which is no longer
+> developed and has known critical flaws. Claims below are as originally written and are not
+> maintained. Read the [README](../README.md) for what is true about this code and where the project went.
+
 This document describes how to test cross-chain functionality using local Anvil networks.
 
 ## Overview
