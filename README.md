@@ -2,12 +2,18 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml/badge.svg)](https://github.com/akoita/fusion-prime-core/actions/workflows/test.yml)
+[![Cross-chain](https://github.com/akoita/fusion-prime-core/actions/workflows/cross-chain.yml/badge.svg)](https://github.com/akoita/fusion-prime-core/actions/workflows/cross-chain.yml)
+[![Security](https://github.com/akoita/fusion-prime-core/actions/workflows/security.yml/badge.svg)](https://github.com/akoita/fusion-prime-core/actions/workflows/security.yml)
+[![Solidity](https://img.shields.io/badge/Solidity-0.8.30-363636.svg)](https://soliditylang.org)
+[![Foundry](https://img.shields.io/badge/Built%20with-Foundry-FFDB1C.svg)](https://getfoundry.sh)
 [![Status](https://img.shields.io/badge/Status-Archived%20design-lightgrey.svg)]()
 
 A broad Solidity reference implementation of a **cross-chain DeFi lending protocol**, built
 with Foundry: collateralized lending with oracle pricing and liquidations, bridge-agnostic
 messaging over Chainlink CCIP and Axelar, integrations with Aave, Compound and Morpho, and
 escrow, onchain identity and governance modules around it.
+
+![Platform overview: vaults on Ethereum and Base linked through a bridge-agnostic BridgeManager](./assets/fusion_prime_platform_overview.png)
 
 It is the first design of Fusion Prime, kept public as a record of that work and of what a
 later self-review found in it. Development has moved to a narrower project, described below.
@@ -29,6 +35,24 @@ later self-review found in it. Development has moved to a narrower project, desc
 | Identity | ERC-734/735 keys and claims, a trusted claim-issuer registry, a verifier library |
 | Governance | ERC-20 token, governor, vesting, fee distributor |
 | Testing and analysis | Foundry unit, fuzz and invariant suites; Halmos symbolic tests; a Certora specification; Slither; a mutation-testing script; a three-chain Anvil deployment |
+
+### Omnichain collateral
+
+The headline design: collateral on several chains backs one borrowing position, with
+cross-chain state carried by CCIP or Axelar adapters behind one `BridgeManager`.
+
+![Omnichain collateral: Ethereum, Base and Arbitrum collateral feeding one credit line](./assets/omnichain_liquidity_architecture.png)
+
+### Programmable escrow
+
+Multi-party escrow that locks funds on-chain and releases them on approvals, on-chain
+triggers or identity claims.
+
+![Escrow flow: createEscrow, conditions, release](./assets/secure_escrow_settlement.png)
+
+The figures show the design as intended. Their footers say what is built here and what
+was not: the cross-chain borrow never ran end to end, and the off-chain services lived in
+a separate repository that has been retired.
 
 ## What changed, and why
 

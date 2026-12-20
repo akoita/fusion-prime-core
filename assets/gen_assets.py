@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the three Fusion Prime brand diagrams as sober, vision-aligned SVGs.
+"""Generate the three diagrams of the first Fusion Prime design as SVGs.
+
+Labels say what was built here and what was only designed or lived elsewhere.
+Render each PNG from its SVG at 2x scale.
 
 Design system (deliberately restrained):
   bg      #0C1322   panel #141E32   panel2 #18233B
@@ -91,19 +94,19 @@ def footer(w, h, note):
 # ---------------------------------------------------------------- 1. PLATFORM OVERVIEW
 def platform_overview():
     W, H = 1200, 680
-    b = title_block(64, 74, "Fusion Prime", "Omnichain collateral & settlement protocol")
+    b = title_block(64, 74, "Fusion Prime", "First design · omnichain collateral & settlement")
     b += wordmark(W - 190, 60)
 
     # On-chain band
     vy, vh = 150, 150
     # Vault A
     b += card(64, vy, 300, vh)
-    b += T(84, vy + 30, "ETHEREUM · Sepolia", 12, MUTED, "600", "start", "1.2")
+    b += T(84, vy + 30, "ETHEREUM · L1", 12, MUTED, "600", "start", "1.2")
     b += pill(84, vy + 52, 200, "CrossChainVault", ACCENT, 34, PANEL2, TEXT)
     b += T(84, vy + 116, "collateral · liquidations", 12.5, FAINT)
     # Vault B
     b += card(836, vy, 300, vh)
-    b += T(856, vy + 30, "BASE · Sepolia", 12, MUTED, "600", "start", "1.2")
+    b += T(856, vy + 30, "BASE · L2", 12, MUTED, "600", "start", "1.2")
     b += pill(856, vy + 52, 200, "CrossChainVault", ACCENT, 34, PANEL2, TEXT)
     b += T(856, vy + 116, "unified position", 12.5, FAINT)
     # BridgeManager (center)
@@ -112,7 +115,7 @@ def platform_overview():
     b += T(cx + 132, vy + 30, "BridgeManager", 15, TEXT, "600", "middle")
     b += pill(cx + 24, vy + 50, 100, "CCIP", ACCENT, 30, "none", ACCENT)
     b += pill(cx + 140, vy + 50, 100, "Axelar", FAINT, 30)
-    b += T(cx + 132, vy + 118, "bridge-agnostic · trusted-remote", 11.5, FAINT, "400", "middle")
+    b += T(cx + 132, vy + 118, "bridge-agnostic adapters", 11.5, FAINT, "400", "middle")
 
     # connectors A -> BM -> B (accent = the CCIP thread)
     midy = vy + vh / 2
@@ -135,7 +138,7 @@ def platform_overview():
     # Off-chain band
     oy2 = 402
     b += card(64, oy2, 1072, 150, PANEL)
-    b += T(88, oy2 + 32, "EVENT-DRIVEN SETTLEMENT LAYER", 12, MUTED, "600", "start", "1.4")
+    b += T(88, oy2 + 32, "OFF-CHAIN SERVICES · SEPARATE REPOSITORY, RETIRED", 12, MUTED, "600", "start", "1.4")
     labels = ["Relayer", "Settlement", "Risk Engine", "Compliance", "Indexer"]
     pw, gap = 176, 24
     total = len(labels) * pw + (len(labels) - 1) * gap
@@ -149,14 +152,14 @@ def platform_overview():
             b += f'<line x1="{px+pw+2}" y1="{ly}" x2="{px+pw+gap-2}" y2="{ly}" stroke="{STROKE}" stroke-width="1.6" marker-end="url(#arw)"/>'
     b += T(88, oy2 + 130, "Pub/Sub event bus", 11.5, FAINT)
 
-    b += footer(W, H, "Deposit collateral on one chain · borrow against it on another · CCIP-first, bridge-agnostic")
+    b += footer(W, H, "Design goal: deposit on one chain, borrow on another · the contracts are here; the cross-chain path was never connected end to end")
     return wrap(W, H, b)
 
 
 # ---------------------------------------------------------------- 2. OMNICHAIN COLLATERAL
 def omnichain():
     W, H = 1200, 680
-    b = title_block(64, 74, "Omnichain Collateral", "Deposit anywhere · borrow anywhere · one position")
+    b = title_block(64, 74, "Omnichain Collateral", "Design goal: deposit anywhere · borrow anywhere · one position")
     b += wordmark(W - 190, 60)
 
     # Left: source chains with collateral
@@ -193,14 +196,14 @@ def omnichain():
     b += line(hx + hw, hy + hh / 2, ox, hy + hh / 2, ACCENT, 2.4)
     b += f'<line x1="{ox-40}" y1="{hy+hh/2}" x2="{ox}" y2="{hy+hh/2}" stroke="{ACCENT}" stroke-width="2.4" marker-end="url(#arwA)"/>'
 
-    b += footer(W, H, "Cross-chain collateral state moved through a bridge-agnostic adapter layer — CCIP-first")
+    b += footer(W, H, "Design intent · the CCIP and Axelar adapters are implemented and unit-tested; the end-to-end cross-chain borrow was never connected")
     return wrap(W, H, b)
 
 
 # ---------------------------------------------------------------- 3. ESCROW & SETTLEMENT
 def escrow():
     W, H = 1200, 560
-    b = title_block(64, 74, "Programmable Escrow & Settlement", "On-chain triggers · identity-gated release · event-driven settlement")
+    b = title_block(64, 74, "Programmable Escrow & Settlement", "On-chain triggers · identity-gated release")
     b += wordmark(W - 190, 60)
 
     # Horizontal stage flow
@@ -225,7 +228,7 @@ def escrow():
     # Off-chain settlement pipeline underneath
     py = 356
     b += card(64, py, W - 128, 120, PANEL)
-    b += T(88, py + 32, "SETTLEMENT PIPELINE", 12, MUTED, "600", "start", "1.4")
+    b += T(88, py + 32, "OFF-CHAIN SETTLEMENT PIPELINE · SEPARATE REPOSITORY, RETIRED", 12, MUTED, "600", "start", "1.4")
     steps = ["on-chain event", "relayer", "Pub/Sub", "settlement", "indexer → REST"]
     pw, gp = 190, 22
     total = len(steps) * pw + (len(steps) - 1) * gp
@@ -240,7 +243,7 @@ def escrow():
     # link stage1 down to pipeline
     b += line(214, sy + sh_, 214, py, FAINT, 1.3, "3 4")
 
-    b += footer(W, H, "CI-certified end-to-end: createEscrow → relayer → Pub/Sub → settlement → indexer")
+    b += footer(W, H, "Escrow contracts and their tests are in this repository · the off-chain pipeline was retired with the first design")
     return wrap(W, H, b)
 
 
