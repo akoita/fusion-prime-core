@@ -1,5 +1,10 @@
 # 🏗️ Fusion Prime - System Architecture & Testing Guide
 
+> [!WARNING]
+> **Historical design document.** It describes the first Fusion Prime design, which is no longer
+> developed and has known critical flaws. Claims below are as originally written and are not
+> maintained. Read the [README](../README.md) for what is true about this code and where the project went.
+
 **Purpose**: Comprehensive guide to Fusion Prime architecture and testing strategy
 **Audience**: Developers, QA Engineers, DevOps
 **Last Updated**: 2025-01-25

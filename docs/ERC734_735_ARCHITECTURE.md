@@ -1,5 +1,10 @@
 # ERC-734/735 Identity Architecture for Fusion Prime
 
+> [!WARNING]
+> **Historical design document.** It describes the first Fusion Prime design, which is no longer
+> developed and has known critical flaws. Claims below are as originally written and are not
+> maintained. Read the [README](../README.md) for what is true about this code and where the project went.
+
 **Status**: Active Development
 **Standards**: ERC-734 (Keys) + ERC-735 (Claims)
 
