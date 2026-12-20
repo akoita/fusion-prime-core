@@ -12,7 +12,7 @@
 > **This is not the current Fusion Prime.** This repository is the project's **first design,
 > archived** in December 2026 and no longer developed. Current development is the
 > **Fusion Prime risk desk**, a read-only tool that checks onchain lending markets. Its code
-> is private until an open-source release planned for April 2027.
+> is private for now.
 > See [What changed, and why](#what-changed-and-why) and
 > [Where the project is now](#where-the-project-is-now).
 
@@ -92,9 +92,8 @@ holds no keys and gives no letter grades. Scope is Morpho markets and vaults on 
 Base. The lending contract survives only as a small, rebuilt **test range** with share
 accounting, oracle checks and explicit bad debt; the cross-chain vault was not carried over.
 
-The new code is not public yet. An open-source release is planned for **April 2027**, with
-published reports and a command that re-verifies every fact in them. This page will link to
-it when it exists. Until then, this repository is the only public code and stays as it was.
+The new code is private for now. If it is published, this page will link to it. Until
+then, this repository is the only public code and stays as it was.
 
 ## Run it
 
